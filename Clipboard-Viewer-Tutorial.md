@@ -31,3 +31,37 @@ Inside the `WM_DRAWCLIPBOARD` case, we must:
 		    		break;
 		  	}
         }
+
+In the `DisplayClipboardData` method, you can really do whatever you would like with the data, but I will show you how to obtain the Clipboard data.
+
+In order to get the Clipboard data, we just create an `IDataObject`. Using this object, we can access the Clipboard data using the `Clipboard.GetDataObject` method. Obtaining the Clipboard data can throw and exception, so it is recommended that you wrap this code in a try/catch statement.
+
+    IDataObject iData = new DataObject();
+    iData = Clipboard.GetDataObject();
+
+In the program that I created, I was saving the Clipboard data in one of two RichTextBoxes, but for the sake of this tutorial, I will demonstrate how to save the Clipboard data in only one of them.
+
+I accessed the RichTextBox in my Form using: `RichTextBox clipboard = clipboard1;`
+
+The Clipboard data can be of a couple of valid types for a RichTextBox. It can be in Rich Text Format, or Text. By using the `iData.GetDataPresent` method, and specifying the data format (either `DataFormats.Rtf`, or `DataFormats.Text`), we can properly save the Clipboard data.
+
+Below is the full `DisplayClipboardData` method.
+
+        void DisplayClipboardData() {
+  			try {
+  				IDataObject iData = new DataObject();
+	  			iData = Clipboard.GetDataObject();
+	  			
+	  			RichTextBox clipboard = clipboard1;
+	  			
+	  			if (iData.GetDataPresent(DataFormats.Rtf)) {
+	  				clipboard.Text = (string) iData.GetData(DataFormats.Rtf);
+	  			} else if (iData.GetDataPresent(DataFormats.Text)) {
+	  				clipboard.Text = (string) iData.GetData(DataFormats.Text);
+	  			} else {
+	  				clipboard.Text = "";
+	  			}
+  			} catch(Exception e) {
+  				MessageBox.Show(e.ToString());
+  			}
+        }
