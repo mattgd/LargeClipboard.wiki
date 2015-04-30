@@ -47,7 +47,7 @@ The Clipboard data can be of a couple of types for a RichTextBox. It can be in R
 
 Below is the full `DisplayClipboardData` method.
 
-        void DisplayClipboardData() {
+    void DisplayClipboardData() {
   			try {
   				IDataObject iData = new DataObject();
 	  			iData = Clipboard.GetDataObject();
@@ -64,7 +64,7 @@ Below is the full `DisplayClipboardData` method.
   			} catch(Exception e) {
   				MessageBox.Show(e.ToString());
   			}
-        }
+    }
 
 Now that we have the entire `WM_DRAWCLIPBOARD` Windows message case setup, we can implement the `WM_CHANGECBCHAIN` message. This message is broadcast when a new window is requesting the clipboard viewer. Each time this happens, the handle is saved to the new window (so that the window Clipboard is always accessible).
 
@@ -75,3 +75,44 @@ At the top of the class, we must implement two new functions: the ChangeClipboar
   		
     [DllImport("user32.dll", CharSet=CharSet.Auto)]
     public static extern int SendMessage(IntPtr hwnd, int wMsg, IntPtr wParam, IntPtr lParam);
+
+
+Now, we must define the `WM_CHANGECBCHAIN` constant to the `WndProc` method. This is `const int WM_CHANGECBCHAIN = 0x030D;`
+
+We also need to add the case for the `WM_CHANGECBCHAIN` Windows message.
+
+    case WM_CHANGECBCHAIN:
+        if (m.WParam == nextClipboardViewer) {
+	        nextClipboardViewer = m.LParam;
+	    } else {
+	        SendMessage(nextClipboardViewer, m.Msg, m.WParam, m.LParam);
+	    }
+	    break;
+
+And finally, here is the entire `WndProc` method.
+
+    protected override void WndProc(ref Message m) {
+		  	const int WM_DRAWCLIPBOARD = 0x308;
+		  	const int WM_CHANGECBCHAIN = 0x030D;
+		 	
+		  	switch(m.Msg) {
+		    	case WM_DRAWCLIPBOARD:
+		      		DisplayClipboardData();
+		      		SendMessage(nextClipboardViewer, m.Msg, m.WParam, m.LParam);
+		    		break;
+		 
+		    	case WM_CHANGECBCHAIN:
+		    		if (m.WParam == nextClipboardViewer) {
+		    			nextClipboardViewer = m.LParam;
+		    		} else {
+		    			SendMessage(nextClipboardViewer, m.Msg, m.WParam, m.LParam);
+		    		}
+		    		break;
+		    	default:
+		      		base.WndProc(ref m);
+		    		break;
+		  	}
+            base.WndProc(ref m);
+    }
+
+That's it! You are now retrieving and displaying the Windows Clipboard data in your application. Best of luck with with your bigger and better programming endeavors!
