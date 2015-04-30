@@ -41,9 +41,9 @@ In order to get the Clipboard data, we just create an `IDataObject`. Using this 
 
 In the program that I created, I was saving the Clipboard data in one of two RichTextBoxes, but for the sake of this tutorial, I will demonstrate how to save the Clipboard data in only one of them.
 
-I accessed the RichTextBox in my Form using: `RichTextBox clipboard = clipboard1;`
+I accessed the RichTextBox component in my Form using: `RichTextBox clipboard = clipboard1;`
 
-The Clipboard data can be of a couple of valid types for a RichTextBox. It can be in Rich Text Format, or Text. By using the `iData.GetDataPresent` method, and specifying the data format (either `DataFormats.Rtf`, or `DataFormats.Text`), we can properly save the Clipboard data.
+The Clipboard data can be of a couple of types for a RichTextBox. It can be in Rich Text Format, or Text. By using the `iData.GetDataPresent` method, and specifying the data format (either `DataFormats.Rtf`, or `DataFormats.Text`), we can properly save the Clipboard data.
 
 Below is the full `DisplayClipboardData` method.
 
@@ -65,3 +65,13 @@ Below is the full `DisplayClipboardData` method.
   				MessageBox.Show(e.ToString());
   			}
         }
+
+Now that we have the entire `WM_DRAWCLIPBOARD` Windows message case setup, we can implement the `WM_CHANGECBCHAIN` message. This message is broadcast when a new window is requesting the clipboard viewer. Each time this happens, the handle is saved to the new window (so that the window Clipboard is always accessible).
+
+At the top of the class, we must implement two new functions: the ChangeClipboardChain function, and the SendMessage function. As we were required to do earlier, we have to make use of the DllImport attribute. The set functions can be used as follows:
+
+    [DllImport("User32.dll", CharSet=CharSet.Auto)]
+    public static extern bool ChangeClipboardChain(IntPtr hWndRemove, IntPtr hWndNewNext);
+  		
+    [DllImport("user32.dll", CharSet=CharSet.Auto)]
+    public static extern int SendMessage(IntPtr hwnd, int wMsg, IntPtr wParam, IntPtr lParam);
