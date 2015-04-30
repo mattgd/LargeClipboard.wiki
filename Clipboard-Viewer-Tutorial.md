@@ -1,8 +1,8 @@
-The following is a tutorial on hooking into the Windows clipboard using Clipboard Viewers in C#.
+Hello! The following is a tutorial on hooking into the Windows Clipboard using Clipboard Viewers in C#. I will walk you through all of the necessary pieces and code you need to retrieve and display data from the Windows Clipboard.
 
-In order to hook into the Windows clipboard, you need to make use of the DllImport attribute. Unfortunately, there is no way to apply it to multiple methods, so for every method that requires it, you must declare the attribute.
+In order to hook into the Windows Clipboard, you need to make use of the DllImport attribute. Unfortunately, there is no available way to apply the same attribute to multiple methods with one line of code, so for every method that requires it, you must declare the attribute above it.
 
-In order to access the Windows clipboard, you must hook into the WIN32 API (this holds most of the functions of Windows).
+In order to access the Windows Clipboard, you must hook into the WIN32 API. This holds most of the functions for basic Windows activites.
 
 First, we must create a function called `SetClipboardViewer` which takes an integer parameter. This will be used to register the application as a clipboard viewer.
 
@@ -12,7 +12,7 @@ First, we must create a function called `SetClipboardViewer` which takes an inte
 
 By hooking into this function, when the user copies an item to the Clipboard, Windows will notify our application's Clipboard Viewer by sending the `WM_DRAWCLIPBOARD` message. There is [a table that lists all of the possible Windows messages](http://www.pinvoke.net/default.aspx/Constants/WM.html), which may help you understand them better.
 
-After we hook into the SetClipboardViewer function, we must override the `WndProc` (Windows Process) method. First, we should add the Windows message constant that the clipboard will use (`WM_DRAWCLIPBOARD`). The method below uses a switch statement, because we will be adding another functionality into the application later in the tutorial.
+After we hook into the `SetClipboardViewer` function, we must override the `WndProc` (Windows Process) method. First, we should add the Windows message constant that the Clipboard will use (`WM_DRAWCLIPBOARD`). The method below uses a switch statement, because we will be adding additional functionality into the method later in the tutorial.
 
 Inside the `WM_DRAWCLIPBOARD` case, we must:
 - call the method to do what we would like with the Clipboard data
@@ -32,9 +32,9 @@ Inside the `WM_DRAWCLIPBOARD` case, we must:
 		  	}
         }
 
-In the `DisplayClipboardData` method, you can really do whatever you would like with the data, but I will show you how to obtain the Clipboard data.
+Inside the `DisplayClipboardData` method is where you can do whatever you would like with the Clipboard data, but for the sake of the tutorial, I will show you how to obtain and display the Clipboard data.
 
-In order to get the Clipboard data, we just create an `IDataObject`. Using this object, we can access the Clipboard data using the `Clipboard.GetDataObject` method. Obtaining the Clipboard data can throw and exception, so it is recommended that you wrap this code in a try/catch statement.
+In order to get the Clipboard data, we just create an instance of the `IDataObject`. Using this object, we can access the Clipboard data using the `Clipboard.GetDataObject` method. Obtaining the Clipboard data can throw and exception, so it is recommended that you wrap this code in a try/catch statement.
 
     IDataObject iData = new DataObject();
     iData = Clipboard.GetDataObject();
@@ -43,9 +43,9 @@ In the program that I created, I was saving the Clipboard data in one of two Ric
 
 I accessed the RichTextBox component in my Form using: `RichTextBox clipboard = clipboard1;`
 
-The Clipboard data can be of a couple of types for a RichTextBox. It can be in Rich Text Format, or Text. By using the `iData.GetDataPresent` method, and specifying the data format (either `DataFormats.Rtf`, or `DataFormats.Text`), we can properly save the Clipboard data.
+The Clipboard data can be of a couple of types for a RichTextBox. It can be in Rich Text Format, or Text. By using the `iData.GetDataPresent` method, and specifying the data format parameter, which should be either `DataFormats.Rtf`, or `DataFormats.Text`, we can properly save the Clipboard data.
 
-Below is the full `DisplayClipboardData` method.
+Below is the full code for the `DisplayClipboardData` method.
 
     void DisplayClipboardData() {
   			try {
@@ -66,9 +66,9 @@ Below is the full `DisplayClipboardData` method.
   			}
     }
 
-Now that we have the entire `WM_DRAWCLIPBOARD` Windows message case setup, we can implement the `WM_CHANGECBCHAIN` message. This message is broadcast when a new window is requesting the clipboard viewer. Each time this happens, the handle is saved to the new window (so that the window Clipboard is always accessible).
+Now that we have the entire `WM_DRAWCLIPBOARD` Windows message case setup, we can implement the `WM_CHANGECBCHAIN` message. This message is broadcast when a new window is requesting the Clipboard Viewer. Each time this happens, the handle is saved to the new window, so that the window Clipboard is always accessible.
 
-At the top of the class, we must implement two new functions: the ChangeClipboardChain function, and the SendMessage function. As we were required to do earlier, we have to make use of the DllImport attribute. The set functions can be used as follows:
+At the top of the class, we must implement two new functions: the `ChangeClipboardChain` function, and the `SendMessage` function. As we were required to do earlier, we have to make use of the DllImport attribute. The set functions can be used as follows:
 
     [DllImport("User32.dll", CharSet=CharSet.Auto)]
     public static extern bool ChangeClipboardChain(IntPtr hWndRemove, IntPtr hWndNewNext);
@@ -89,7 +89,7 @@ We also need to add the case for the `WM_CHANGECBCHAIN` Windows message.
 	    }
 	    break;
 
-And finally, here is the entire `WndProc` method.
+Finally, here is the entire `WndProc` method with the new `WM_CHANGECBCHAIN` case implemented:
 
     protected override void WndProc(ref Message m) {
 		  	const int WM_DRAWCLIPBOARD = 0x308;
